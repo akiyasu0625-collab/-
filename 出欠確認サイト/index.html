@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出欠確認サイト</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+
+        .container {
+            text-align: center;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 90%;
+            display: none;
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .button-group button,
+        .admin-section button {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            background-color: #007bff;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-group button:hover,
+        .admin-section button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .admin-login-container {
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-login-container input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 150px;
+        }
+
+        .admin-login-container button {
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .admin-login-container button:hover {
+            background-color: #218838;
+        }
+
+        .back-btn {
+            width: 250px;
+            padding: 15px;
+            margin: 20px auto;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            background-color: #6c757d;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: #5a6268;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 95%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .admin-section {
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+        }
+
+        .admin-content {
+            display: none;
+        }
+
+        .admin-content.active {
+            display: block;
+        }
+
+        .download-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .download-list li {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .download-item-title {
+            font-weight: bold;
+            color: #555;
+            flex-basis: 30%;
+            text-align: left;
+        }
+
+        .download-list li audio {
+            flex-basis: 40%;
+            height: 30px;
+        }
+
+        .download-link {
+            flex-basis: 30%;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        #attendance-check-section .student-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #e9ecef;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        #absent-check-section li {
+            background-color: #e9ecef;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        #absent-check-section button {
+            background-color: #dc3545;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #absent-check-section button:hover {
+            background-color: #c82333;
+        }
+
+        /* モーダル */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 80%;
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .modal-content p {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .modal-buttons .ok-btn {
+            background-color: #007bff;
+        }
+
+        .modal-buttons .ok-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .modal-buttons .cancel-btn {
+            background-color: #dc3545;
+        }
+
+        .modal-buttons .cancel-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* 出欠表示の色分け */
+        .attendance-status.present {
+            color: #28a745;
+            /* 緑色 */
+            font-weight: bold;
+        }
+
+        .attendance-status.absent {
+            color: #dc3545;
+            /* 赤色 */
+            font-weight: bold;
+        }
+
+        .attendance-status.unconfirmed {
+            color: #ffc107;
+            /* 黄色 */
+            font-weight: bold;
+        }
+
+        #qrcode {
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="main-page" class="container active">
+        <h1>出欠確認サイト</h1>
+        <div class="button-group">
+            <button id="absent-contact-btn">欠席連絡</button>
+            <button id="official-site-btn">公式サイト</button>
+            <button id="download-btn">資料ダウンロード</button>
+        </div>
+        <div id="qrcode"></div>
+        <div class="admin-login-container">
+            <input type="password" id="admin-code-input" placeholder="管理者コードを入力">
+            <button id="check-code-btn">確認</button>
+        </div>
+        <button id="admin-btn" style="display: none;">管理者画面</button>
+    </div>
+
+    <div id="absent-contact-page" class="container">
+        <h1>欠席連絡</h1>
+        <form id="absent-form">
+            <div class="form-group">
+                <label for="absentName">名前:</label>
+                <input type="text" id="absentName" required>
+            </div>
+            <div class="form-group">
+                <label for="absentReason">要件:</label>
+                <textarea id="absentReason" rows="4" required></textarea>
+            </div>
+            <div class="button-group">
+                <button type="submit" class="submit-btn">送信</button>
+            </div>
+        </form>
+        <button class="back-btn">戻る</button>
+    </div>
+
+    <div id="download-page" class="container">
+        <h1>資料ダウンロード</h1>
+        <ul class="download-list">
+            <li>
+                <span class="download-item-title">七夜前.mp3</span>
+                <audio controls>
+                    <source src="七夜前.mp3" type="audio/mpeg">
+                </audio>
+                <a class="download-link" href="七夜前.mp3" download="七夜前.mp3">ダウンロード</a>
+            </li>
+            <li>
+                <span class="download-item-title">新時雨.mp3</span>
+                <audio controls>
+                    <source src="新時雨.mp3" type="audio/mpeg">
+                </audio>
+                <a class="download-link" href="新時雨.mp3" download="新時雨.mp3">ダウンロード</a>
+            </li>
+            <li>
+                <span class="download-item-title">小時雨(いち).mp3</span>
+                <audio controls>
+                    <source src="小時雨(いち).mp3" type="audio/mpeg">
+                </audio>
+                <a class="download-link" href="小時雨(いち).mp3" download="小時雨(いち).mp3">ダウンロード</a>
+            </li>
+            <li>
+                <span class="download-item-title">中時雨(に).mp3</span>
+                <audio controls>
+                    <source src="中時雨(に).mp3" type="audio/mpeg">
+                </audio>
+                <a class="download-link" href="中時雨(に).mp3" download="中時雨(に).mp3">ダウンロード</a>
+            </li>
+        </ul>
+        <button class="back-btn">戻る</button>
+    </div>
+
+    <div id="admin-page" class="container">
+        <h1>管理者画面</h1>
+        <div class="button-group">
+            <button id="roster-btn">名簿</button>
+            <button id="new-registration-btn">新規登録</button>
+            <button id="absent-check-btn">欠席確認</button>
+            <button id="attendance-check-btn">出席確認</button>
+            <button id="delete-student-btn">生徒削除</button>
+        </div>
+        <button class="back-btn">戻る</button>
+
+        <div id="roster-section" class="admin-content admin-section active">
+            <h2>名簿</h2>
+            <table id="roster-table">
+                <thead>
+                    <tr>
+                        <th>名前</th>
+                        <th>学年</th>
+                        <th>出欠</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div id="new-registration-section" class="admin-content admin-section">
+            <h2>新規登録</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="newStudentName">名前:</label>
+                    <input type="text" id="newStudentName" required>
+                </div>
+                <div class="form-group">
+                    <label for="newStudentGrade">学年:</label>
+                    <select id="newStudentGrade" required>
+                        <option value="小1">小1</option>
+                        <option value="小2">小2</option>
+                        <option value="小3">小3</option>
+                        <option value="小4">小4</option>
+                        <option value="小5">小5</option>
+                        <option value="小6">小6</option>
+                        <option value="中1">中1</option>
+                        <option value="中2">中2</option>
+                        <option value="中3">中3</option>
+                        <option value="高1">高1</option>
+                        <option value="高2">高2</option>
+                        <option value="高3">高3</option>
+                    </select>
+                </div>
+                <button type="submit">登録</button>
+            </form>
+        </div>
+
+        <div id="absent-check-section" class="admin-content admin-section">
+            <h2>欠席確認</h2>
+            <ul id="absent-list"></ul>
+        </div>
+
+        <div id="attendance-check-section" class="admin-content admin-section">
+            <h2>出席確認</h2>
+            <ul id="attendance-list"></ul>
+        </div>
+
+        <div id="delete-student-section" class="admin-content admin-section">
+            <h2>生徒削除</h2>
+            <div class="form-group">
+                <label for="student-select">削除する生徒を選択:</label>
+                <select id="student-select"></select>
+            </div>
+            <button id="delete-btn">削除</button>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <p id="modal-message"></p>
+            <div class="modal-buttons">
+                <button class="ok-btn" id="modal-ok">OK</button>
+                <button class="cancel-btn" id="modal-cancel" style="display:none;">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // UI state variables
+            let currentTab = "";
+            let isAdminLoggedIn = false;
+            let adminSection = "roster";
+            const correctAdminCode = '6234';
+
+            // Data collections
+            let roster = [];
+            let absentReports = [];
+
+            // DOM elements
+            const mainPage = document.getElementById('main-page');
+            const absentContactPage = document.getElementById('absent-contact-page');
+            const downloadPage = document.getElementById('download-page');
+            const adminPage = document.getElementById('admin-page');
+            const qrcodeContainer = document.getElementById('qrcode');
+
+            const absentContactBtn = document.getElementById('absent-contact-btn');
+            const officialSiteBtn = document.getElementById('official-site-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const adminCodeInput = document.getElementById('admin-code-input');
+            const checkCodeBtn = document.getElementById('check-code-btn');
+            const adminBtn = document.getElementById('admin-btn');
+            const backBtns = document.querySelectorAll('.back-btn');
+
+            const absentForm = document.getElementById('absent-form');
+            const absentNameInput = document.getElementById('absentName');
+            const absentReasonInput = document.getElementById('absentReason');
+
+            const adminSectionButtons = {
+                'roster-btn': 'roster-section',
+                'new-registration-btn': 'new-registration-section',
+                'absent-check-btn': 'absent-check-section',
+                'attendance-check-btn': 'attendance-check-section',
+                'delete-student-btn': 'delete-student-section'
+            };
+
+            const rosterTableBody = document.querySelector('#roster-table tbody');
+            const registerForm = document.getElementById('register-form');
+            const newStudentNameInput = document.getElementById('newStudentName');
+            const newStudentGradeSelect = document.getElementById('newStudentGrade');
+            const absentList = document.getElementById('absent-list');
+            const attendanceCheckList = document.getElementById('attendance-list');
+            const studentSelect = document.getElementById('student-select');
+            const deleteBtn = document.getElementById('delete-btn');
+
+            // Modal elements and logic
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalOkBtn = document.getElementById('modal-ok');
+            const modalCancelBtn = document.getElementById('modal-cancel');
+            let modalResolve;
+
+            function showModal(title, message, isConfirm = false) {
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                modalCancelBtn.style.display = isConfirm ? 'inline-block' : 'none';
+                modal.style.display = 'flex';
+                return new Promise((resolve) => {
+                    modalResolve = resolve;
+                });
+            }
+
+            modalOkBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+                if (modalResolve) modalResolve(true);
+            });
+            modalCancelBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+                if (modalResolve) modalResolve(false);
+            });
+
+            // Functions
+            function setTab(tabName) {
+                currentTab = tabName;
+                updateUI();
+            }
+
+            function goBack() {
+                currentTab = "";
+                adminSection = "roster";
+                updateUI();
+            }
+
+            function setAdminSection(sectionName) {
+                adminSection = sectionName;
+                updateUI();
+            }
+
+            async function checkAdminCode() {
+                if (adminCodeInput.value === correctAdminCode) {
+                    isAdminLoggedIn = true;
+                    adminCodeInput.value = "";
+                    await showModal('成功', '管理者コードが正しく入力されました。');
+                } else {
+                    isAdminLoggedIn = false;
+                    await showModal('エラー', '管理者コードが間違っています。');
+                }
+                updateUI();
+            }
+
+            async function handleAbsentFormSubmit(event) {
+                event.preventDefault();
+                const name = absentNameInput.value;
+                const reason = absentReasonInput.value;
+                absentReports.push({
+                    id: Date.now().toString(),
+                    name,
+                    reason,
+                    timestamp: new Date().toISOString()
+                });
+                saveData();
+                await showModal('送信完了', `${name}さんの欠席連絡を送信しました。\n要件: ${reason}`);
+                absentNameInput.value = '';
+                absentReasonInput.value = '';
+                goBack();
+            }
+
+            async function registerStudent(event) {
+                event.preventDefault();
+                const name = newStudentNameInput.value;
+                const grade = newStudentGradeSelect.value;
+                const newId = Date.now().toString();
+                roster.push({
+                    id: newId,
+                    name,
+                    grade,
+                    attendance: '未確認'
+                });
+                saveData();
+                await showModal('登録完了', `${name}さんを名簿に登録しました。`);
+                newStudentNameInput.value = '';
+                newStudentGradeSelect.value = '小1';
+                updateUI();
+            }
+
+            async function deleteStudent() {
+                const selectedId = studentSelect.value;
+                if (!selectedId) {
+                    await showModal('エラー', '削除する生徒を選択してください。');
+                    return;
+                }
+                const studentName = roster.find(s => s.id === selectedId)?.name;
+                const confirmed = await showModal('確認', `本当に${studentName}さんを削除しますか？`, true);
+                if (confirmed) {
+                    roster = roster.filter(s => s.id !== selectedId);
+                    saveData();
+                    await showModal('完了', '生徒を削除しました。');
+                }
+                updateUI();
+            }
+
+            function updateAttendance(id, status) {
+                const student = roster.find(s => s.id === id);
+                if (student) {
+                    student.attendance = status;
+                    saveData();
+                    updateUI();
+                }
+            }
+
+            function updateAbsentStatus(reportId, studentName) {
+                const student = roster.find(s => s.name === studentName);
+                if (student) {
+                    student.attendance = '欠席';
+                }
+                absentReports = absentReports.filter(report => report.id !== reportId);
+                saveData();
+                updateUI();
+            }
+
+            function handleAttendanceCheck(event) {
+                const checkbox = event.target;
+                const studentId = checkbox.dataset.id;
+                updateAttendance(studentId, checkbox.checked ? '出席' : '未確認');
+            }
+
+            // Data handling with localStorage
+            function loadData() {
+                roster = JSON.parse(localStorage.getItem('roster')) || [{
+                    id: '1',
+                    name: '山田 太郎',
+                    grade: '中2',
+                    attendance: '未確認'
+                }, {
+                    id: '2',
+                    name: '佐藤 花子',
+                    grade: '高1',
+                    attendance: '未確認'
+                }, {
+                    id: '3',
+                    name: '田中 健太',
+                    grade: '小5',
+                    attendance: '未確認'
+                },];
+                absentReports = JSON.parse(localStorage.getItem('absentReports')) || [];
+            }
+
+            function saveData() {
+                localStorage.setItem('roster', JSON.stringify(roster));
+                localStorage.setItem('absentReports', JSON.stringify(absentReports));
+            }
+
+            function dailyReset() {
+                const lastResetDate = localStorage.getItem('lastResetDate');
+                const today = new Date().toDateString();
+                if (lastResetDate !== today) {
+                    roster.forEach(student => {
+                        student.attendance = '未確認';
+                    });
+                    absentReports = [];
+                    saveData();
+                    localStorage.setItem('lastResetDate', today);
+                    console.log('名簿の出欠をリセットしました。');
+                }
+            }
+
+            // UI Rendering
+            function renderRoster() {
+                rosterTableBody.innerHTML = '';
+                roster.forEach(student => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${student.name}</td>
+                        <td>${student.grade}</td>
+                        <td class="attendance-status ${student.attendance === '出席' ? 'present' : student.attendance === '欠席' ? 'absent' : 'unconfirmed'}">
+                            ${student.attendance}
+                        </td>
+                    `;
+                    rosterTableBody.appendChild(row);
+                });
+            }
+
+            function renderAbsentReports() {
+                absentList.innerHTML = '';
+                if (absentReports.length === 0) {
+                    absentList.innerHTML = '<li>欠席連絡はありません。</li>';
+                } else {
+                    absentReports.forEach(report => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <strong>${report.name}</strong><br>
+                            ${report.reason}
+                            <button data-id="${report.id}" data-name="${report.name}">確認済み</button>
+                        `;
+                        li.querySelector('button').addEventListener('click', (event) => {
+                            const id = event.target.dataset.id;
+                            const name = event.target.dataset.name;
+                            updateAbsentStatus(id, name);
+                        });
+                        absentList.appendChild(li);
+                    });
+                }
+            }
+
+            function renderAttendanceCheckList() {
+                attendanceCheckList.innerHTML = '';
+                roster.forEach(student => {
+                    const li = document.createElement('li');
+                    li.classList.add('student-item');
+                    const isChecked = student.attendance === '出席' ? 'checked' : '';
+                    li.innerHTML = `
+                        <span>${student.name} (${student.grade})</span>
+                        <input type="checkbox" data-id="${student.id}" ${isChecked}>
+                    `;
+                    li.querySelector('input[type="checkbox"]').addEventListener('change', handleAttendanceCheck);
+                    attendanceCheckList.appendChild(li);
+                });
+            }
+
+            function renderStudentSelect() {
+                studentSelect.innerHTML = '';
+                if (roster.length === 0) {
+                    const option = document.createElement('option');
+                    option.text = "生徒がいません";
+                    studentSelect.appendChild(option);
+                    deleteBtn.disabled = true;
+                } else {
+                    roster.forEach(student => {
+                        const option = document.createElement('option');
+                        option.text = `${student.name} (${student.grade})`;
+                        option.value = student.id;
+                        studentSelect.appendChild(option);
+                    });
+                    deleteBtn.disabled = false;
+                }
+            }
+
+            function updateUI() {
+                document.querySelectorAll('.container').forEach(page => page.classList.remove('active'));
+                document.querySelectorAll('.admin-content').forEach(section => section.classList.remove('active'));
+
+                switch (currentTab) {
+                    case 'absent-contact':
+                        absentContactPage.classList.add('active');
+                        break;
+                    case 'download':
+                        downloadPage.classList.add('active');
+                        break;
+                    case 'admin':
+                        adminPage.classList.add('active');
+                        document.getElementById(`${adminSection}-section`).classList.add('active');
+                        if (adminSection === 'roster') renderRoster();
+                        if (adminSection === 'absent-check') renderAbsentReports();
+                        if (adminSection === 'attendance-check') renderAttendanceCheckList();
+                        if (adminSection === 'delete-student') renderStudentSelect();
+                        break;
+                    default:
+                        mainPage.classList.add('active');
+                        break;
+                }
+                adminBtn.style.display = isAdminLoggedIn ? 'block' : 'none';
+            }
+
+            function generateQRCode() {
+                // 欠席連絡ページのURLを生成
+                const absentPageURL = window.location.href.split('#')[0] + '#absent-contact-page';
+                const qrCodeUrl = `https://chart.googleapis.com/chart?chs=150x150&cht=qr&chl=${encodeURIComponent(absentPageURL)}`;
+                const qrCodeImage = document.createElement('img');
+                qrCodeImage.src = qrCodeUrl;
+                qrcodeContainer.appendChild(qrCodeImage);
+            }
+
+            // Initial setup
+            loadData();
+            dailyReset();
+            updateUI();
+            generateQRCode();
+
+            // Event Listeners
+            absentContactBtn.addEventListener('click', () => setTab('absent-contact'));
+            officialSiteBtn.addEventListener('click', () => window.open('https://maegumataiko.jimdofree.com/', '_blank'));
+            downloadBtn.addEventListener('click', () => setTab('download'));
+            checkCodeBtn.addEventListener('click', checkAdminCode);
+            adminBtn.addEventListener('click', () => setTab('admin'));
+            backBtns.forEach(btn => btn.addEventListener('click', goBack));
+
+            absentForm.addEventListener('submit', handleAbsentFormSubmit);
+            registerForm.addEventListener('submit', registerStudent);
+            deleteBtn.addEventListener('click', deleteStudent);
+
+            // Admin section buttons
+            Object.keys(adminSectionButtons).forEach(btnId => {
+                document.getElementById(btnId).addEventListener('click', () => {
+                    setAdminSection(adminSectionButtons[btnId].replace('-section', ''));
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
